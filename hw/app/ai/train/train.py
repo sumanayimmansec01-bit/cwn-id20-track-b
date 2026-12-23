@@ -155,6 +155,18 @@ class Deadline(Exception):
 
 
 @torch.no_grad()
+def fast_patch_embed(model):
+    """Conv3d bf16 on torch 2.9 CUDA takes ~45 s per page (fp32: 0.2 s). kernel == stride and each
+    input is exactly one patch, so the convolution equals a matrix product with the same weights."""
+    from torch.nn import functional as F
+    for m in model.modules():
+        if isinstance(m, torch.nn.Conv3d) and m.kernel_size == m.stride:
+            def forward(x, m=m):
+                assert tuple(x.shape[2:]) == tuple(m.kernel_size)
+                return F.linear(x.flatten(1), m.weight.flatten(1), m.bias)[:, :, None, None, None]
+            m.forward = forward
+
+
 def validate(model, enc, rows, dev, a, deadline, save_jsonl):
     """val_loss (token-weighted over answer tokens) + acc_* from greedy generation."""
     model.eval()
@@ -298,6 +310,7 @@ def main():
     model = Qwen3VLForConditionalGeneration.from_pretrained(
         a.model, dtype=torch.bfloat16 if dev == "cuda" else torch.float32, attn_implementation="sdpa").to(dev)
     model.config.use_cache = False
+    fast_patch_embed(model)
     model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     model.enable_input_require_grads()
     n_total = sum(p.numel() for p in model.parameters())

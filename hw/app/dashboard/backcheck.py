@@ -12,9 +12,10 @@ const t=()=>d.textContent='UTC '+new Date().toISOString().slice(0,19).replace('T
 tmp = tempfile.mkdtemp()
 with sync_playwright() as p:
     b = p.chromium.launch(); c = context(b, a.state, record_video_dir=tmp, record_video_size={"width": 1280, "height": 720}); c.add_init_script(CLOCK)
-    g = c.new_page(); g.goto("https://cloud.vast.ai/billing/", wait_until="domcontentloaded"); g.wait_for_timeout(6000); g.evaluate(BLUR)
+    g = c.new_page(); g.goto("https://cloud.vast.ai/billing/", wait_until="domcontentloaded"); g.wait_for_timeout(7000); g.evaluate(BLUR)
     print("เห็น instance ใน Billing:", g.get_by_text(a.instance).count() > 0)
-    for _ in range(6): g.mouse.wheel(0, 260); g.wait_for_timeout(2000)
-    g.goto("https://cloud.vast.ai/instances/", wait_until="domcontentloaded"); g.wait_for_timeout(9000)
+    row = g.get_by_text(a.instance).first; row.evaluate("e => e.scrollIntoView({block: 'center', behavior: 'smooth'})"); g.wait_for_timeout(4000)
+    x = row.bounding_box(); g.mouse.click(1186, x["y"] + x["height"] / 2); g.wait_for_timeout(8000)   # ลูกศรท้ายแถว = รายละเอียดเวลาและยอด
+    g.goto("https://cloud.vast.ai/instances/", wait_until="domcontentloaded"); g.wait_for_timeout(8000)
     v = g.video.path(); c.close(); b.close()
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", v, "-t", "60", "-vf", "scale=1280:720", "-c:v", "libx264", "-crf", "28", "-pix_fmt", "yuv420p", a.out], check=True)

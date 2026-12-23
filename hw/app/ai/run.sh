@@ -20,7 +20,7 @@ setup() {
   fi
   umask 022; chmod 755 /root; chmod 711 "$HW"
   export DEBIAN_FRONTEND=noninteractive
-  apt-get update -qq && apt-get install -y -qq nginx ffmpeg libgl1 libglib2.0-0 curl procps >/dev/null; (service nginx stop || true) >/dev/null 2>&1
+  apt-get update -qq && apt-get install -y -qq nginx ffmpeg libgl1 libglib2.0-0 curl procps gcc libc6-dev >/dev/null; (service nginx stop || true) >/dev/null 2>&1
   python3 - "$H" "$NONCE" "$HW/order.txt" "$HW/hidden_ids" <<'P'
 import csv,hashlib,sys,pathlib
 d,n,o,l=sys.argv[1:]; d=pathlib.Path(d); ids=[r['id'] for r in csv.DictReader(open(d/'manifest.csv'))]
@@ -29,8 +29,11 @@ for r in csv.DictReader(open(d/'manifest.csv')):
 open(o,'w').write('\n'.join(sorted(ids,key=lambda i:hashlib.sha256(f'{n}:{i}'.encode()).hexdigest()))+'\n'); print('hidden_eval',len(ids),'ไฟล์ sha256 ตรง')
 P
   cp "$H/manifest.csv" "$R/quality/manifest.csv"
-  if [[ $TRACK == a ]]; then pip install -q "ultralytics==8.4.254" "fastapi" "uvicorn[standard]" pyyaml
-  else pip install -q "vllm==0.11.2" "peft>=0.17,<0.19" pyarrow matplotlib; fi
+  grep -q '^precedence ::ffff' /etc/gai.conf 2>/dev/null || echo 'precedence ::ffff:0:0/96 100' >> /etc/gai.conf   # ใช้ IPv4 ก่อน บางเครื่อง IPv6 หลุด
+  export PIP_DEFAULT_TIMEOUT=60 PIP_RETRIES=15 UV_HTTP_TIMEOUT=120 UV_SYSTEM_PYTHON=1 UV_BREAK_SYSTEM_PACKAGES=1
+  pip install -q uv
+  if [[ $TRACK == a ]]; then uv pip install -q "ultralytics==8.4.254" "fastapi" "uvicorn[standard]" pyyaml matplotlib
+  else uv pip install -q "vllm==0.11.2" "peft>=0.17,<0.19" pyarrow matplotlib; fi
   python3 -c "import torch;print(torch.__version__,torch.cuda.is_available(),torch.cuda.device_count());assert torch.cuda.device_count()==2"
   (cd "$A/train" && python3 prepare.py)
   [[ $TRACK == b ]] && python3 -c "from huggingface_hub import snapshot_download as s;s('Qwen/Qwen3-VL-2B-Instruct')" >/dev/null
@@ -60,13 +63,21 @@ failover() {
   N=$(python3 -c "import json;print(max(1,int(json.load(open('$R/serving/summary.json'))['c3']['capacity'])//2))"); date -u +%s > "$HW/run/failover_t0"
   if [[ $TRACK == a ]]; then python3 "$A/loadgen/failover.py" --manifest "$H/manifest.csv" --images "$H" --order-file "$HW/order.txt" --raw "$RAW" --timeline "$R/serving/failover_timeline.json" --n-users "$N" \
       --stopped-upstream=127.0.0.1:820{1,2,3,4} --stop-command bash "$A/serve/stop.sh" gpu1 --restart-command bash "$A/serve/start.sh" gpu1 trained
-  else python3 "$A/loadgen/loadgen.py" failover "${BA[@]}" --timeline "$R/serving/failover_timeline.json" --n-users "$N" --stop-command "bash $A/serve/stop.sh gpu1"; fi
+  else python3 "$A/loadgen/loadgen.py" failover "${BA[@]}" --timeline "$R/serving/failover_timeline.json" --n-users "$N" --stop-command "bash $A/serve/stop.sh gpu1"
+    # เปิดกลับหลังยิงครบ 90 วินาที แล้วบันทึกเวลาจริง
+    python3 - "$R/serving/failover_timeline.json" <<'P'
+import datetime as d,json,sys
+p=sys.argv[1]; t=json.load(open(p)); t["restart_utc"]=d.datetime.now(d.timezone.utc).isoformat(timespec="milliseconds").replace("+00:00","Z"); json.dump(t,open(p,"w"),indent=2)
+P
+    bash "$A/serve/start.sh" gpu1 trained
+  fi
   summ; touch "$HW/run/failover_done"
 }
-main() {
-  train; evaluate; serve
+main() { train; rest; }
+rest() {   # ทำต่อหลังเทรนเสร็จ
+  evaluate; serve
   for i in $(seq 240); do [[ -f $HW/run/c1_done ]] && break; sleep 5; done
   [[ -f $HW/run/c1_done ]] || { echo "ไม่ได้รับสัญญาณ C1 หยุดรอ"; exit 1; }
   load; failover; echo "MAIN เสร็จ"
 }
-case ${1:-} in setup|train|serve|load|failover|main) "$1" ;; eval) evaluate ;; teardown) phase teardown ;; *) sed -n 2,3p "$0"; exit 2 ;; esac
+case ${1:-} in setup|train|serve|load|failover|main|rest) "$1" ;; eval) evaluate ;; teardown) phase teardown ;; *) sed -n 2,3p "$0"; exit 2 ;; esac

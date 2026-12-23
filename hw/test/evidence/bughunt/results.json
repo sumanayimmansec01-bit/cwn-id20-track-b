@@ -1,0 +1,367 @@
+{
+ "bug_mode": 1,
+ "start_utc": "2026-12-23T11:23:26.136Z",
+ "duration_ms": 151598.026,
+ "results": [
+  {
+   "tc": "TC-SYS-1",
+   "status": "passed",
+   "ms": 362,
+   "error": ""
+  },
+  {
+   "tc": "TC-SYS-2",
+   "status": "passed",
+   "ms": 121,
+   "error": ""
+  },
+  {
+   "tc": "TC-SYS-3",
+   "status": "passed",
+   "ms": 705,
+   "error": ""
+  },
+  {
+   "tc": "TC-AUTH-1",
+   "status": "passed",
+   "ms": 497,
+   "error": ""
+  },
+  {
+   "tc": "TC-AUTH-2",
+   "status": "passed",
+   "ms": 251,
+   "error": ""
+  },
+  {
+   "tc": "TC-R1-1",
+   "status": "passed",
+   "ms": 2265,
+   "error": ""
+  },
+  {
+   "tc": "TC-R1-2",
+   "status": "failed",
+   "ms": 2338,
+   "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"OK\"\nReceived: \"ALERT\""
+  },
+  {
+   "tc": "TC-R1-3",
+   "status": "passed",
+   "ms": 2298,
+   "error": ""
+  },
+  {
+   "tc": "TC-R1-4",
+   "status": "passed",
+   "ms": 2284,
+   "error": ""
+  },
+  {
+   "tc": "TC-R2-1",
+   "status": "passed",
+   "ms": 2263,
+   "error": ""
+  },
+  {
+   "tc": "TC-R2-2",
+   "status": "failed",
+   "ms": 2301,
+   "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"WARN\"\nReceived: \"OK\""
+  },
+  {
+   "tc": "TC-R2-3",
+   "status": "passed",
+   "ms": 2312,
+   "error": ""
+  },
+  {
+   "tc": "TC-R3-1",
+   "status": "passed",
+   "ms": 2295,
+   "error": ""
+  },
+  {
+   "tc": "TC-R3-2",
+   "status": "passed",
+   "ms": 2301,
+   "error": ""
+  },
+  {
+   "tc": "TC-R3-3",
+   "status": "passed",
+   "ms": 2268,
+   "error": ""
+  },
+  {
+   "tc": "TC-R4-1",
+   "status": "passed",
+   "ms": 2250,
+   "error": ""
+  },
+  {
+   "tc": "TC-R4-2",
+   "status": "passed",
+   "ms": 2264,
+   "error": ""
+  },
+  {
+   "tc": "TC-R4-3",
+   "status": "passed",
+   "ms": 2261,
+   "error": ""
+  },
+  {
+   "tc": "TC-PRI-1",
+   "status": "passed",
+   "ms": 2250,
+   "error": ""
+  },
+  {
+   "tc": "TC-PRI-2",
+   "status": "passed",
+   "ms": 2266,
+   "error": ""
+  },
+  {
+   "tc": "TC-MOCK-1",
+   "status": "passed",
+   "ms": 2269,
+   "error": ""
+  },
+  {
+   "tc": "TC-G1-1",
+   "status": "passed",
+   "ms": 2279,
+   "error": ""
+  },
+  {
+   "tc": "TC-G1-2",
+   "status": "passed",
+   "ms": 430,
+   "error": ""
+  },
+  {
+   "tc": "TC-G1-3",
+   "status": "passed",
+   "ms": 306,
+   "error": ""
+  },
+  {
+   "tc": "TC-G1-4",
+   "status": "passed",
+   "ms": 2270,
+   "error": ""
+  },
+  {
+   "tc": "TC-G2-1",
+   "status": "passed",
+   "ms": 2443,
+   "error": ""
+  },
+  {
+   "tc": "TC-G2-2",
+   "status": "passed",
+   "ms": 640,
+   "error": ""
+  },
+  {
+   "tc": "TC-G2-3",
+   "status": "passed",
+   "ms": 399,
+   "error": ""
+  },
+  {
+   "tc": "TC-G2-4",
+   "status": "passed",
+   "ms": 2460,
+   "error": ""
+  },
+  {
+   "tc": "TC-G2-5",
+   "status": "passed",
+   "ms": 2306,
+   "error": ""
+  },
+  {
+   "tc": "TC-G3-1",
+   "status": "passed",
+   "ms": 2336,
+   "error": ""
+  },
+  {
+   "tc": "TC-G3-2",
+   "status": "failed",
+   "ms": 470,
+   "error": "Error: expect(received).toBeTruthy()\n\nReceived: false"
+  },
+  {
+   "tc": "TC-G3-3",
+   "status": "passed",
+   "ms": 2363,
+   "error": ""
+  },
+  {
+   "tc": "TC-G4-1",
+   "status": "passed",
+   "ms": 2734,
+   "error": ""
+  },
+  {
+   "tc": "TC-G4-2",
+   "status": "passed",
+   "ms": 2570,
+   "error": ""
+  },
+  {
+   "tc": "TC-G5-1",
+   "status": "passed",
+   "ms": 2295,
+   "error": ""
+  },
+  {
+   "tc": "TC-G5-2",
+   "status": "passed",
+   "ms": 2291,
+   "error": ""
+  },
+  {
+   "tc": "TC-G5-3",
+   "status": "passed",
+   "ms": 2400,
+   "error": ""
+  },
+  {
+   "tc": "TC-G6-1",
+   "status": "passed",
+   "ms": 1864,
+   "error": ""
+  },
+  {
+   "tc": "TC-G6-2",
+   "status": "passed",
+   "ms": 1630,
+   "error": ""
+  },
+  {
+   "tc": "TC-G6-3",
+   "status": "passed",
+   "ms": 1566,
+   "error": ""
+  },
+  {
+   "tc": "TC-G8-1",
+   "status": "passed",
+   "ms": 2509,
+   "error": ""
+  },
+  {
+   "tc": "TC-G8-2",
+   "status": "passed",
+   "ms": 2598,
+   "error": ""
+  },
+  {
+   "tc": "TC-G8-3",
+   "status": "passed",
+   "ms": 2561,
+   "error": ""
+  },
+  {
+   "tc": "TC-G9-1",
+   "status": "passed",
+   "ms": 2457,
+   "error": ""
+  },
+  {
+   "tc": "TC-G9-2",
+   "status": "passed",
+   "ms": 2448,
+   "error": ""
+  },
+  {
+   "tc": "TC-G9-3",
+   "status": "passed",
+   "ms": 2603,
+   "error": ""
+  },
+  {
+   "tc": "TC-G9-4",
+   "status": "passed",
+   "ms": 2396,
+   "error": ""
+  },
+  {
+   "tc": "TC-G9-5",
+   "status": "passed",
+   "ms": 2400,
+   "error": ""
+  },
+  {
+   "tc": "TC-G10-1",
+   "status": "passed",
+   "ms": 5114,
+   "error": ""
+  },
+  {
+   "tc": "TC-G10-2",
+   "status": "passed",
+   "ms": 2446,
+   "error": ""
+  },
+  {
+   "tc": "TC-G10-3",
+   "status": "passed",
+   "ms": 5196,
+   "error": ""
+  },
+  {
+   "tc": "TC-G11-1",
+   "status": "passed",
+   "ms": 2461,
+   "error": ""
+  },
+  {
+   "tc": "TC-G12-1",
+   "status": "passed",
+   "ms": 4623,
+   "error": ""
+  },
+  {
+   "tc": "TC-G12-2",
+   "status": "passed",
+   "ms": 226,
+   "error": ""
+  },
+  {
+   "tc": "TC-G12-3",
+   "status": "passed",
+   "ms": 1259,
+   "error": ""
+  },
+  {
+   "tc": "TC-G12-4",
+   "status": "passed",
+   "ms": 2293,
+   "error": ""
+  },
+  {
+   "tc": "TC-UI-1",
+   "status": "passed",
+   "ms": 3470,
+   "error": ""
+  },
+  {
+   "tc": "TC-LB-1",
+   "status": "passed",
+   "ms": 2622,
+   "error": ""
+  },
+  {
+   "tc": "TC-LB-2",
+   "status": "passed",
+   "ms": 25698,
+   "error": ""
+  }
+ ]
+}

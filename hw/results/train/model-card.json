@@ -1,0 +1,28 @@
+{
+  "tag": "hw-20b-xusxr9",
+  "base_model": "Qwen/Qwen3-VL-2B-Instruct",
+  "method": "lora",
+  "train_seconds": 1051.9,
+  "train_start_utc": "2026-12-23T11:39:11.150Z",
+  "train_end_utc": "2026-12-23T11:56:46.568Z",
+  "best_epoch": 3,
+  "selected_checkpoint": "epoch-3",
+  "selected_by": "highest acc_all on validation, ties -> lower val_loss (test split never used)",
+  "val": {
+    "val_loss": 0.017684013404290624,
+    "acc_all": 100.0,
+    "acc_invoice_no": 100.0,
+    "acc_invoice_date": 100.0,
+    "acc_gross": 100.0
+  },
+  "image_size": 1280,
+  "seed": 1762587277,
+  "stopped": null,
+  "files": [
+    {
+      "name": "adapter.tar.gz",
+      "sha256": "dd1b4c9088816dc7327d1b6912269539f1c4ecfc2c755913b0af223f399adab5",
+      "bytes": 64497169
+    }
+  ]
+}
