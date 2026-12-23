@@ -1,0 +1,79 @@
+# cp .env.example .env && docker compose up -d --build · เว็บที่ http://127.0.0.1:3430
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: invoiceflow
+      POSTGRES_USER: invoiceflow
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-invoiceflow-dev}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U invoiceflow -d invoiceflow"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    environment:
+      AI_MODE: ${AI_MODE:-mock}
+      DATABASE_URL: postgres://invoiceflow:${DB_PASSWORD:-invoiceflow-dev}@db:5432/invoiceflow
+      AI_BASE_URL: ${AI_BASE_URL:-http://nginx:8080}
+      AI_API_KEY: ${AI_API_KEY:-mock-local-key}
+      ENABLE_TEST_API: ${ENABLE_TEST_API:-0}
+      TEST_KEY: ${TEST_KEY:-hw-test-key}
+      BUG_MODE: ${BUG_MODE:-0}
+      STUDENT_TAG: ${STUDENT_TAG:-hw-20b-xusxr9}
+      IMAGE_SIZE: ${IMAGE_SIZE:-1280}
+      PROMPT_FILE: ${PROMPT_FILE:-/app/prompt/prompt.md}
+      SEED_PASSWORD: ${SEED_PASSWORD:-}
+      UPSTREAM_STATS_URL: ${UPSTREAM_STATS_URL:-}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      VAST_INSTANCE_ID: ${VAST_INSTANCE_ID:-}
+    ports:
+      - "3430:3430"
+    volumes:
+      - ../../.git:/repo/.git:ro
+      - ./ai/train/prompt.md:/app/prompt/prompt.md:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      nginx:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3430/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
+    restart: unless-stopped
+
+  # ไม่เปิดพอร์ตบน host · web เรียกผ่านเครือข่ายภายใน compose
+  nginx:
+    image: nginx:1.28-alpine
+    environment:
+      AI_API_KEY: ${AI_API_KEY:-mock-local-key}
+      NGINX_ENVSUBST_OUTPUT_DIR: /etc/nginx
+      NGINX_ENVSUBST_FILTER: AI_API_KEY
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/templates/nginx.conf.template:ro
+      - ./logs:/var/log/hw
+    depends_on:
+      - mock-ai-0
+      - mock-ai-1
+    restart: unless-stopped
+
+  mock-ai-0:
+    build: ./mock-ai
+    environment:
+      MOCK_DELAY_MS: ${MOCK_DELAY_MS:-200}
+
+  mock-ai-1:
+    build: ./mock-ai
+    environment:
+      MOCK_DELAY_MS: ${MOCK_DELAY_MS:-200}
+
+volumes:
+  db-data:

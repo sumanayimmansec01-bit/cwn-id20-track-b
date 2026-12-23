@@ -1,0 +1,198 @@
+{
+ "goal": "สร้างระบบ InvoiceFlow ตามเอกสารใน /workspace/plans/invoiceflow20/docs/ (README.md = โจทย์กลาง · PROBLEM.md = โจทย์ข้อนี้ · DESIGN.md = โครงไฟล์และ interface ที่ทุกบล็อกต้องยึด · REQUIREMENTS.md · TEST-DATA.md) · อ่านเฉพาะส่วนที่บล็อกต้องใช้ · โค้ดอ้างอิงของวิชาอยู่ที่ /workspace/plans/invoiceflow20/ref/ · ป้ายเครื่อง hw-20b-xusxr9 · SEED 1762587277 · ห้ามเปิดอ่านโฟลเดอร์อื่นใน /workspace/plans หรือ /workspace/.agent-team ของงานอื่น (เป็นงานของผู้สอบคนอื่น) · ห้ามเปิด docs/BUGS-SECRET.md ยกเว้นบล็อก B02 · ห้ามใส่ key จริงในไฟล์ใด · เขียนโค้ดสั้น อ่านง่าย ไม่สร้างผลหรือล็อกปลอม · container นี้ไม่มี GPU และไม่มี docker ให้ทดสอบเท่าที่ทำได้แล้วบอกตรง ๆ ว่าอะไรยังไม่ได้ทดสอบ",
+ "name": "invoiceflow20",
+ "blocks": [
+  {
+   "id": "B01",
+   "title": "โครงโปรเจกต์ · compose · NGINX · Dockerfile",
+   "size": "M",
+   "depends_on": [],
+   "skill": "cyolo",
+   "difficulty": 2,
+   "output": "docker-compose.yml",
+   "done": "docker-compose.yml มี 5 service ตามชื่อ · 3 คำสั่งเปิดระบบได้โดยไม่แก้ไฟล์",
+   "detail": "เขียน docker-compose.yml · .env.example · .dockerignore · nginx/nginx.conf (template: least_conn, max_fails=1 fail_timeout=10s, proxy_connect_timeout 2s, proxy_next_upstream error timeout non_idempotent, client_max_body_size 32m, log_format hw ตาม README, ตรวจ API key ตอบ 401) · web/package.json (next react react-dom pg sharp) · web/next.config.mjs (output standalone) · web/Dockerfile · logs/.gitkeep · web healthcheck · mount ../../.git:/repo/.git:ro · db มี healthcheck และ web รอ db",
+   "exclusive": false,
+   "timeout": 1500
+  },
+  {
+   "id": "B02",
+   "title": "โมดูลกติกา R1–R4 · G1–G10 พร้อม unit test",
+   "size": "S",
+   "depends_on": [],
+   "skill": "review",
+   "difficulty": 3,
+   "output": "web/lib/rules.mjs",
+   "done": "node --test web/lib/rules.test.mjs ผ่าน และครอบคลุมค่าขอบทุกจุดใน TEST-DATA.md ทั้ง bug=false และ bug=true",
+   "detail": "เขียน web/lib/rules.mjs ตาม interface ใน DESIGN หัวข้อ 8 และ web/lib/rules.test.mjs · bug=true ทำผิด 3 จุดตาม docs/BUGS-SECRET.md เท่านั้น · เทียบด้วยจำนวนเต็ม",
+   "exclusive": false,
+   "timeout": 1500,
+   "worker": "yolo",
+   "max_rounds": 2
+  },
+  {
+   "id": "B03",
+   "title": "ตัวประมวลผลจำลอง",
+   "size": "S",
+   "depends_on": [],
+   "skill": "cyolo",
+   "difficulty": 2,
+   "output": "mock-ai/server.mjs",
+   "done": "เรียกด้วยชื่อไฟล์ตามค่าขอบแล้วได้ผลตรง · poison และ fail2 ถูกต้อง",
+   "detail": "Node ไม่มี dependency · mock-ai/server.mjs + mock-ai/Dockerfile · ฟังพอร์ต 8000 · POST /v1/chat/completions ทั้งแบบปกติและ stream (SSE + usage + [DONE]) พร้อม logprobs ที่รวมแล้วได้ conf_pct 90 · ใช้ X-Item-Name (URL-decoded) และ X-Attempt · หน่วง MOCK_DELAY_MS · GET /health",
+   "exclusive": false,
+   "timeout": 1500
+  },
+  {
+   "id": "B04",
+   "title": "ฐานข้อมูล · Dispatcher · ตัวเรียก AI",
+   "size": "M",
+   "depends_on": [
+    "B01"
+   ],
+   "skill": "yolo",
+   "difficulty": 3,
+   "output": "web/lib/dispatcher.mjs",
+   "done": "ทำ G4 G5 ตาม DESIGN หัวข้อ 6 · seq ไม่ซ้ำ · รายการค้างกู้คืนได้",
+   "detail": "เขียน web/lib/db.mjs · web/lib/ai.mjs · web/lib/dispatcher.mjs · web/instrumentation.js · import กติกาจาก ./rules.mjs (บล็อก B02 เขียนตาม interface ใน DESIGN) · อัปเดต upstream_stats จาก X-Upstream รวมกรณีหลายที่อยู่: ตัวก่อนหน้า = ล้มเหลว ตัวท้าย = ผลจริง · worker 8 ตัว",
+   "exclusive": false,
+   "timeout": 1500
+  },
+  {
+   "id": "B05",
+   "title": "API ทั้งหมดและสิทธิ์",
+   "size": "L",
+   "depends_on": [
+    "B01"
+   ],
+   "skill": "yolo",
+   "difficulty": 3,
+   "output": "web/lib/auth.mjs",
+   "done": "ทุก route ใน DESIGN หัวข้อ 8 มีครบ ตรวจสิทธิ์ที่ server และตอบ 429 พร้อม Retry-After",
+   "detail": "เขียน web/lib/auth.mjs และ web/app/api/** · submit เป็น multipart ช่อง files และ urgent · ตรวจทั้งชุดก่อน INSERT · G6 ใช้ advisory lock · ตรวจชนิดจากนามสกุล .jpg .jpeg .png และขนาด · report คืนตัวเลขของ U1 U2 เสมอ · CSV ไม่มี BOM · items ไม่แบ่งหน้า",
+   "exclusive": false,
+   "timeout": 1500
+  },
+  {
+   "id": "B06",
+   "title": "หน้าเว็บ 5 หน้า",
+   "size": "L",
+   "depends_on": [
+    "B01"
+   ],
+   "skill": "yolo",
+   "difficulty": 3,
+   "output": "web/app/layout.js",
+   "done": "data-testid และ data-* ครบตาม DESIGN 7.4 ทุกตัว · ผู้ไม่มีสิทธิ์ถูกพากลับ /login",
+   "detail": "เขียน web/app/layout.js · globals.css · หน้า login submit results report telemetry และ components · ภาษาไทย อ่านง่าย ใช้กับมือถือได้ · results และ telemetry อัปเดตเองทุก 1 วินาทีโดยไม่ปิดกล่องแก้ผลที่เปิดอยู่ · แสดงผลของโมเดลและเหตุผลของสถานะ · ปุ่มส่งใหม่เฉพาะรายการ ERROR · build-stamp มุมล่างทุกหน้า",
+   "exclusive": false,
+   "timeout": 1500
+  },
+  {
+   "id": "B07",
+   "title": "เลือกค่าการเทรน",
+   "size": "S",
+   "depends_on": [],
+   "skill": "debate",
+   "difficulty": 2,
+   "output": "decision.md",
+   "done": "ระบุค่าเดียวของทุกตัวเลือก พร้อมเหตุผลและเวลาที่คาดบนเครื่องที่ระบุ",
+   "detail": "เลือก image_size (ด้านยาว) · lora_rank · learning_rate · batch · จำนวน epoch · GPU 1 ใบหรือ DDP 2 ใบ สำหรับ Qwen3-VL-2B LoRA กับใบแจ้งหนี้ 425 ใบ ขนาด 2481×3508 บน RTX 4090 ใน 35 นาที · ตัวเลขเล็กในใบต้องอ่านออก และต้องผ่าน SLO TTFT p95 3 วินาที",
+   "exclusive": false,
+   "timeout": 1500
+  },
+  {
+   "id": "B08",
+   "title": "สคริปต์เตรียมข้อมูลและเทรน",
+   "size": "M",
+   "depends_on": [
+    "B07"
+   ],
+   "skill": "yolo",
+   "difficulty": 3,
+   "output": "ai/train/train.py",
+   "done": "มีโหมด --smoke ที่จบใน 1 epoch กับข้อมูลเล็ก · เขียนล็อกครบทุกคอลัมน์ขณะรัน · หยุดเองที่ 50 นาที",
+   "detail": "ai/train/prepare.py (โหลดเฉพาะ split train 425 และ validation 50 ห้ามโหลด test · split.json · DATA-CARD.md) · ai/train/prompt.md · ai/train/train.py (transformers + peft LoRA รองรับ transformers 5 · mask เฉพาะคำตอบ · train-log.csv ทุก optimizer step · val-log.csv ทุก epoch มี val_loss และ acc_all · เลือก checkpoint จาก validation · adapter.tar.gz · train-config.json · curves.png · model-card.json) · ผลทั้งหมดลง ~/hw/results/train/ · seed ทุกไลบรารี",
+   "exclusive": false,
+   "timeout": 1500
+  },
+  {
+   "id": "B09",
+   "title": "Serving ฝั่ง GPU",
+   "size": "M",
+   "depends_on": [],
+   "skill": "cyolo",
+   "difficulty": 3,
+   "output": "ai/serve/start.sh",
+   "done": "start.sh รับ c1 c2 c3 และ baseline/trained · ใช้พอร์ตตามโจทย์ · nginx -t ผ่าน",
+   "detail": "เปิด vLLM พร้อม adapter (merge หรือ --enable-lora) โดย baseline ไม่ใส่ adapter · c1 --max-num-seqs 1 · c2/c3 256 · รอ GPU ว่างก่อนเปิดชุดใหม่ เพราะ VLLM::EngineCore ค้างได้ · ai/serve/start.sh · stop.sh · nginx_c1.conf nginx_c2.conf nginx.conf · log ไฟล์เดียวต่อเนื่องที่ /root/hw/results/serving/ · API key อยู่ในไฟล์ include แยกที่ไม่ commit · CUDA_VISIBLE_DEVICES ตามกลุ่ม · รอ health ก่อนคืน",
+   "exclusive": false,
+   "timeout": 1500
+  },
+  {
+   "id": "B10",
+   "title": "วัดคุณภาพ",
+   "size": "M",
+   "depends_on": [],
+   "skill": "yolo",
+   "difficulty": 3,
+   "output": "ai/eval/run_eval.py",
+   "done": "ทดสอบสูตรกับตัวอย่างคำนวณด้วยมือในโจทย์ได้ตรง · ไฟล์ผลครบ schema",
+   "detail": "ai/eval/metrics.py · ai/eval/run_eval.py --set val|hidden --model baseline|trained ผ่าน NGINX ตาม ORDER พร้อมกัน 4 คำขอ ไม่ส่งซ้ำ เขียนทีละบรรทัดขณะรัน · val_predictions.jsonl รวม 2 โมเดลไฟล์เดียว · ai/eval/check.py ตรวจ K2 K6 K7 K8 K9 จากไฟล์ผล · unit test · logprobs เฉพาะ token ของค่า gross และคิด conf_pct",
+   "exclusive": false,
+   "timeout": 1500
+  },
+  {
+   "id": "B11",
+   "title": "Loadgen · Failover · สรุปผล",
+   "size": "M",
+   "depends_on": [],
+   "skill": "review",
+   "difficulty": 3,
+   "output": "ai/loadgen/loadgen.py",
+   "done": "หลักการวัดตรงกับ README ทุกข้อ และ unit test ของ percentile · ช่วงนับ · ความจุ · ช่วง failover ผ่าน",
+   "detail": "ai/loadgen/loadgen.py (asyncio closed-loop · ขั้น N และกติกาหยุดตามแทร็ก · เขียน loadgen_raw.jsonl ต่อท้าย · --seconds สำหรับซ้อม) · failover.py (หยุดกลุ่ม GPU 1 ที่วินาที 30 · failover_timeline.json) · summarize.py (summary.json คำนวณจาก raw เท่านั้น) · test",
+   "exclusive": false,
+   "timeout": 1500,
+   "worker": "cyolo",
+   "max_rounds": 2
+  },
+  {
+   "id": "B12",
+   "title": "Dashboard · จับภาพ · สคริปต์คุมช่วงงาน",
+   "size": "M",
+   "depends_on": [],
+   "skill": "cyolo",
+   "difficulty": 3,
+   "output": "dashboard/server.mjs",
+   "done": "หน้า 1280×720 มี 4 ช่องตาม README · จับภาพทุก 20 วินาที · ไม่บันทึกข้อมูลลับ",
+   "detail": "dashboard/server.mjs + index.html (ข้อมูลจริงจากเครื่องเช่าเท่านั้น ไม่มีข้อมูลให้แสดงว่าไม่มี) · dashboard/capture.mjs (Playwright · Vast Instances ด้วย storage state จาก path นอก repository · เบลออีเมล ยอดเงิน API key ก่อนจับ · scp ภาพขึ้นเครื่องทันที) · dashboard/backcheck.mjs · ai/run.sh setup|train|eval|serve|load|failover|teardown (เขียน ~/hw/PHASE · แต่ละช่วง train/eval มี timeout 50 นาที)",
+   "exclusive": false,
+   "timeout": 1500
+  },
+  {
+   "id": "B13",
+   "title": "รวมระบบและทดสอบ",
+   "size": "L",
+   "depends_on": [
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "B06",
+    "B08",
+    "B09",
+    "B10",
+    "B11",
+    "B12"
+   ],
+   "skill": "yolo",
+   "difficulty": 3,
+   "output": "TEST-RUN.md",
+   "done": "npm run build ผ่าน · unit test ทุกชุดผ่าน · TEST-RUN.md บอกผลจริงและสิ่งที่ยังไม่ได้ทดสอบ",
+   "detail": "ตรวจ import และ interface ข้ามบล็อก แก้ให้ตรงกัน · npm install และ npm run build ใน web/ · รัน unit test ทั้งหมด · python -m py_compile ทุกไฟล์ · bash -n ทุกสคริปต์ · เขียน TEST-RUN.md",
+   "exclusive": true,
+   "timeout": 2400
+  }
+ ]
+}
